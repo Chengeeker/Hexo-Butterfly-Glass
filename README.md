@@ -2,7 +2,7 @@
 
 [English](README_EN.md)
 
-**当前版本：v2.1.1** · [更新日志](CHANGELOG.md)
+**当前版本：v2.2.0** · [更新日志](CHANGELOG.md)
 
 一个面向 Hexo Butterfly 主题的模块化 Liquid Glass / Glassmorphism 视觉增强系统。
 
@@ -56,6 +56,29 @@ Transparent Content Layer
 - 微信、QQ 等分享按钮采用低亮度边缘高亮
 - 文章标签不再使用大面积高光和强阴影
 
+### v2.2.0 Optical Glass 光学增强
+
+本版参考 Figma Glass 常用的光学参数语言，但这些数值是 Web 实现的起始目标，不是 Apple 官方公布的固定公式：
+
+| 参数 | 本版起始值 | Web 中的作用 |
+| --- | ---: | --- |
+| Light Angle | `45deg` | 控制表面高光方向 |
+| Light Intensity | `40%` | 控制高光强度 |
+| Refraction | `30%` | 作为折射目标，桌面 Full 模式由低强度位移近似 |
+| Depth | `20px` | 控制边缘光带的空间范围 |
+| Dispersion | `8%` | 以极低强度的青/洋红边缘色散近似 |
+| Splay | `55%` | 控制高光扩散范围 |
+| Frost | `4%` | 通过轻微的额外模糊目标近似 |
+
+- 新增 `css/glass-liquid.css`，在已有模块之后叠加边缘深度、低强度高光和色散边缘。
+- 新增 `glass-refraction.svg`，使用低频噪声和 `feDisplacementMap` 对玻璃后方的背景进行轻微折射近似。
+- SVG 折射只在 `lg-full` 桌面状态尝试启用；元素自身的文字和正文不会被这个 backdrop filter 变形。
+- 如果浏览器不支持外部 SVG backdrop filter，浏览器会保留原有 CSS Blur；不会因为新模块而失去基础玻璃效果。
+- Reduced、Fallback、Disabled 和移动端默认状态不启用高成本 SVG 折射；移动端继续使用原有的降级 Blur、边缘高光和性能策略。
+- 新模块不增加文章内部的 Glass Surface，也不重新给标签、微信、QQ 分享按钮创建 `backdrop-filter`。
+
+这是一种 CSS/SVG 渐进增强，不是 Figma 原生 Glass 或 WebGL 材质的逐像素复刻。浏览器不支持折射时，项目仍然可以正常使用原有的 Environment、Blur、边缘和景深系统。
+
 ### v2.1.0 导航覆盖更新
 
 - 移动端 `#sidebar #sidebar-menus` 现在是完整的独立玻璃抽屉。
@@ -106,6 +129,7 @@ butterfly-glass/
 │   ├── glass-environment.css   # 页面环境光与背景层
 │   ├── glass-core.css          # 核心 Glass Surface
 │   ├── glass-optical.css       # 光学高光与交互光照
+│   ├── glass-liquid.css        # Liquid Glass 光学增强与渐进折射
 │   ├── glass-depth.css         # 景深与层次
 │   ├── glass-archive.css       # Archive 页面
 │   ├── glass-post.css          # 文章页层级与阅读内容
@@ -117,6 +141,7 @@ butterfly-glass/
 │   └── glass-search.css        # 搜索弹窗
 ├── js/
 │   └── glass-runtime.js        # 能力检测与性能状态
+├── glass-refraction.svg         # 桌面 Full 模式的低强度折射滤镜
 ├── config_butterfly_glass.yml  # 可选配置示例
 └── glass-state.json            # 状态记录
 ```
@@ -150,6 +175,7 @@ inject:
     - <link rel="stylesheet" href="/butterfly-glass/css/glass-tag.css">
     - <link rel="stylesheet" href="/butterfly-glass/css/glass-toc.css">
     - <link rel="stylesheet" href="/butterfly-glass/css/glass-search.css">
+    - <link rel="stylesheet" href="/butterfly-glass/css/glass-liquid.css">
 
   bottom:
     - <script src="/butterfly-glass/js/glass-runtime.js"></script>
@@ -157,18 +183,19 @@ inject:
 
 `glass-tokens.css` 必须最先加载。不要删除它，否则所有 `--lg-*` 变量都会失效。
 
-### 从 v2.0 升级
+### 从 v2.1.x 升级到 v2.2.0
 
-推荐直接用 v2.1 的完整 `butterfly-glass/` 目录覆盖旧目录，并保留你自己的 `_config.butterfly.yml`。
+推荐直接用 v2.2.0 的完整 `butterfly-glass/` 目录覆盖旧目录，并保留你自己的 `_config.butterfly.yml`。
 
-如果只同步本次修复，至少替换：
+如果只同步本次光学增强，至少替换：
 
 ```text
-source/butterfly-glass/css/glass-navbar.css
-source/butterfly-glass/css/glass-responsive.css
+source/butterfly-glass/css/glass-tokens.css
+source/butterfly-glass/css/glass-liquid.css
+source/butterfly-glass/glass-refraction.svg
 ```
 
-不要把目录改名为 `butterfly-glass-v4/`、`butterfly-glass-v5/` 或其他版本化目录。
+并在 `_config.butterfly.yml` 中把 `glass-liquid.css` 放在所有 Glass CSS 模块之后。不要把目录改名为 `butterfly-glass-v4/`、`butterfly-glass-v5/` 或其他版本化目录。
 
 ## 配置 Runtime
 
@@ -225,8 +252,10 @@ npx hexo server
 - Light / Dark 下 Follow Me 图标和文字清晰
 - 微信、QQ 分享按钮不产生过强高光
 - Mobile 默认使用 Reduced Glass
+- 桌面 `lg-full` 状态是否加载折射滤镜，正文文字是否保持清晰
+- 不支持外部 SVG backdrop filter 时是否仍保留基础 CSS Blur
 
-## 本版更新摘要
+## 本版更新摘要（v2.2.0）
 
 - 重构 Glass Environment，使环境光真正绑定到 Butterfly 5.7.0 的 `body` 背景容器
 - 建立 `#post` / `#article-container` 的 Surface Hierarchy
@@ -238,6 +267,8 @@ npx hexo server
 - 建立统一 Radius System
 - 增加移动端 Blur、Radius 和性能降级规则
 - 修复搜索模块中不存在的旧变量引用
+- 增加 Figma-inspired Liquid Glass 光学参数层、边缘深度和低强度色散
+- 增加桌面 Full 模式的 SVG 背景折射渐进增强，并保留浏览器降级路径
 - 通过 Hexo 构建验证
 
 如果修改后浏览器仍显示旧样式，先执行 `npx hexo clean`，再重新 `generate`、启动服务并强制刷新浏览器。
@@ -263,6 +294,7 @@ css/glass-tokens.css
 css/glass-environment.css
 css/glass-core.css
 css/glass-optical.css
+css/glass-liquid.css
 css/glass-depth.css
 css/glass-post.css
 css/glass-page.css
@@ -273,6 +305,7 @@ css/glass-navbar.css
 css/glass-search.css
 css/glass-toc.css
 js/glass-runtime.js
+glass-refraction.svg
 config_butterfly_glass.yml
 glass-state.json
 README.md

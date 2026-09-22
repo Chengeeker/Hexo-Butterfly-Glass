@@ -2,7 +2,7 @@
 
 [中文版](README.md)
 
-**Current release: v2.1.1** · [Changelog](CHANGELOG.md)
+**Current release: v2.2.0** · [Changelog](CHANGELOG.md)
 
 A modular Liquid Glass / Glassmorphism enhancement system for the Hexo Butterfly theme.
 
@@ -37,6 +37,29 @@ For article pages, `#post` is the primary Glass Surface and `#article-container`
 - WeChat, QQ, and other share controls use a quiet edge highlight instead of a large optical fill.
 - `js/glass-runtime.js` detects browser capabilities and manages Full, Reduced, Fallback, Disabled, mobile, and reduced-motion states.
 
+### v2.2.0 Optical Glass enhancement
+
+This release uses Figma Glass terminology as a design reference. These are Web starting targets, not a fixed formula published by Apple:
+
+| Parameter | Starting value | Web role |
+| --- | ---: | --- |
+| Light Angle | `45deg` | Direction of the surface highlight |
+| Light Intensity | `40%` | Specular-light strength |
+| Refraction | `30%` | Refraction target, approximated by restrained desktop displacement |
+| Depth | `20px` | Spatial range of the edge light band |
+| Dispersion | `8%` | Very low-intensity cyan/magenta edge separation |
+| Splay | `55%` | Spread of the highlight |
+| Frost | `4%` | Approximation through a small additional blur target |
+
+- Added `css/glass-liquid.css` for edge depth, restrained specular light, and low-intensity dispersion.
+- Added `glass-refraction.svg`, which uses low-frequency noise and `feDisplacementMap` to gently approximate refraction in the backdrop.
+- The SVG filter is attempted only in `lg-full` desktop mode. It affects the backdrop image, not the element's own text or article content.
+- If a browser cannot use an external SVG filter on `backdrop-filter`, the declaration is ignored and the existing CSS blur remains available.
+- Reduced, Fallback, Disabled, and default mobile states do not enable the expensive SVG displacement path.
+- The module does not add another article Glass Surface or another `backdrop-filter` to tags, WeChat, or QQ share controls.
+
+This is a progressive CSS/SVG approximation, not a pixel-for-pixel reproduction of Figma Glass or a WebGL material. Unsupported browsers still use the existing Environment, Blur, edge, and depth layers.
+
 ### v2.1.0 Navigation Coverage
 
 - The mobile `#sidebar #sidebar-menus` drawer is now a complete independent Glass Surface.
@@ -62,6 +85,7 @@ butterfly-glass/
 │   ├── glass-environment.css   # Page environment and ambient light
 │   ├── glass-core.css          # Core Glass Surface primitive
 │   ├── glass-optical.css       # Optical highlights and pointer light
+│   ├── glass-liquid.css        # Liquid Glass optical enhancement
 │   ├── glass-depth.css         # Elevation and depth
 │   ├── glass-archive.css       # Archive page
 │   ├── glass-post.css          # Article hierarchy and reading layer
@@ -73,6 +97,7 @@ butterfly-glass/
 │   └── glass-search.css        # Search dialog
 ├── js/
 │   └── glass-runtime.js        # Capability and performance runtime
+├── glass-refraction.svg         # Low-strength desktop refraction filter
 ├── config_butterfly_glass.yml  # Optional configuration example
 ├── glass-state.json            # State record
 ├── README.md                   # Default Chinese documentation
@@ -109,6 +134,7 @@ inject:
     - <link rel="stylesheet" href="/butterfly-glass/css/glass-tag.css">
     - <link rel="stylesheet" href="/butterfly-glass/css/glass-toc.css">
     - <link rel="stylesheet" href="/butterfly-glass/css/glass-search.css">
+    - <link rel="stylesheet" href="/butterfly-glass/css/glass-liquid.css">
 
   bottom:
     - <script src="/butterfly-glass/js/glass-runtime.js"></script>
@@ -116,18 +142,19 @@ inject:
 
 `glass-tokens.css` must be loaded first. Removing it leaves all `--lg-*` variables undefined.
 
-### Upgrade from v2.0
+### Upgrade from v2.1.x to v2.2.0
 
-The recommended upgrade is to replace the complete `butterfly-glass/` directory with the v2.1 directory while keeping your own `_config.butterfly.yml`.
+The recommended upgrade is to replace the complete `butterfly-glass/` directory with the v2.2.0 directory while keeping your own `_config.butterfly.yml`.
 
-If you only need the fixes in this release, replace at least:
+If you only need the optical enhancement, replace at least:
 
 ```text
-source/butterfly-glass/css/glass-navbar.css
-source/butterfly-glass/css/glass-responsive.css
+source/butterfly-glass/css/glass-tokens.css
+source/butterfly-glass/css/glass-liquid.css
+source/butterfly-glass/glass-refraction.svg
 ```
 
-Do not rename the directory to `butterfly-glass-v4/`, `butterfly-glass-v5/`, or another versioned name.
+Then add `glass-liquid.css` after all other Glass CSS modules in `_config.butterfly.yml`. Do not rename the directory to `butterfly-glass-v4/`, `butterfly-glass-v5/`, or another versioned name.
 
 ## Runtime Configuration
 
@@ -160,7 +187,7 @@ Target environment:
 - Desktop and Mobile
 - Light and Dark themes
 
-Verified page types include Home, Archive, Article, Shuoshuo, and custom pages. The checks cover article Surface Hierarchy, dynamic Shuoshuo items, Light/Dark controls, quiet share buttons, and mobile Reduced Glass.
+Verified page types include Home, Archive, Article, Shuoshuo, and custom pages. The checks cover article Surface Hierarchy, dynamic Shuoshuo items, Light/Dark controls, quiet share buttons, mobile Reduced Glass, desktop Full refraction, and sharp article text.
 
 The v2.1 checks also cover the mobile glass drawer, the transparent inner menu layer, and the top navigation glass dropdown.
 
@@ -179,7 +206,7 @@ This release updates:
 css/glass-navbar.css
 ```
 
-## Release Summary
+## Release Summary (v2.2.0)
 
 - Rebuilt the Glass Environment and bound it to the actual Butterfly `body` background.
 - Established the `#post` / `#article-container` Surface Hierarchy.
@@ -190,6 +217,8 @@ css/glass-navbar.css
 - Reduced highlights and shadows on dark-mode tags, WeChat, and QQ controls.
 - Added unified radius and responsive performance rules.
 - Removed obsolete legacy CSS and runtime files from the repository root.
+- Added Figma-inspired Liquid Glass optical targets, quiet edge depth, and restrained dispersion.
+- Added progressive SVG backdrop refraction for desktop Full mode with safe fallback behavior.
 - Passed Hexo generation and browser checks.
 
 If old styles remain after an update, run `npx hexo clean`, generate again, restart the server, and hard-refresh the browser.
@@ -213,6 +242,7 @@ css/glass-tokens.css
 css/glass-environment.css
 css/glass-core.css
 css/glass-optical.css
+css/glass-liquid.css
 css/glass-depth.css
 css/glass-archive.css
 css/glass-post.css
@@ -223,6 +253,7 @@ css/glass-tag.css
 css/glass-toc.css
 css/glass-search.css
 js/glass-runtime.js
+glass-refraction.svg
 config_butterfly_glass.yml
 glass-state.json
 README.md

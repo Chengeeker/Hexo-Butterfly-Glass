@@ -2,6 +2,32 @@
 
 All notable changes to Hexo Butterfly Glass are documented here.
 
+## [2.2.0] - 2026-09-22
+
+Version 2.2 adds a progressive optical layer inspired by the parameter vocabulary commonly used for Figma Glass. It keeps the v2.0/v2.1 Surface Hierarchy and adds restrained refraction only where the browser and runtime state allow it.
+
+### Added
+
+- Added `css/glass-liquid.css` for optical edge depth, low-intensity specular light, and restrained cyan/magenta dispersion.
+- Added `glass-refraction.svg` with low-frequency noise and `feDisplacementMap` for a small desktop backdrop displacement.
+- Added Liquid Glass design targets to `css/glass-tokens.css`: Light Angle, Light Intensity, Refraction, Depth, Dispersion, Splay, Frost, blur, and saturation.
+- Added bilingual documentation for the optical parameters, limitations, installation order, and fallback behavior.
+
+### Behavior and performance
+
+- The external SVG filter is attempted only in `lg-full` desktop mode.
+- Text and article content remain outside the backdrop filter and stay sharp.
+- Reduced, Fallback, Disabled, and default mobile states do not use the high-cost SVG displacement path.
+- Browsers that cannot use an external SVG filter keep the existing CSS Blur and Glass Environment.
+- No additional nested Glass Surface or tag/share `backdrop-filter` was introduced.
+
+### Verification
+
+- Generated the Hexo site after adding the new asset and injection entry.
+- Checked that `glass-tokens.css` loads before `glass-liquid.css`.
+- Checked desktop, mobile, Light, Dark, Reduced, and Fallback selector coverage.
+- Confirmed the project directory remains `butterfly-glass/` and Butterfly source files remain untouched.
+
 ## [2.1.1] - 2026-09-05
 
 Version 2.1.1 is a focused navigation usability patch on top of v2.1.0. It corrects the desktop dropdown geometry introduced by the Glass navigation surface while preserving the successful hover-path fix.
