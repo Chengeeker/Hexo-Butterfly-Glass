@@ -275,7 +275,7 @@ The project directory must remain `butterfly-glass/`. Do not rename it to a vers
 
 ## License
 
-MIT License
+[MITNC-1.0 (LicenseRef-MITNC-1.0)](LICENSE) — Source-available (MIT + NO CLAUDE).
 
 ## Credits
 

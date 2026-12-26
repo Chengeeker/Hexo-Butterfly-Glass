@@ -333,7 +333,7 @@ CHANGELOG.md
 
 ## License
 
-MIT License
+[MITNC-1.0 (LicenseRef-MITNC-1.0)](LICENSE) — Source-available (MIT + NO CLAUDE).
 
 ## Credits
 
