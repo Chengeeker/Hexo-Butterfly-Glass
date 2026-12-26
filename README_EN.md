@@ -2,7 +2,7 @@
 
 [中文版](README.md)
 
-**Current release: v2.2.0** · [Changelog](CHANGELOG.md)
+**Current version: v2.2.0** · [Changelog](CHANGELOG.md)
 
 A modular Liquid Glass / Glassmorphism enhancement system for the Hexo Butterfly theme.
 
